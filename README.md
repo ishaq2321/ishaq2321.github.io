@@ -37,7 +37,8 @@ A fast, config-driven developer portfolio built with **Next.js 16**, **Tailwind 
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run personal:restore   # photograph, CV and offer letter (not in the repo — see below)
+npm run dev                # http://localhost:3000
 ```
 
 ```bash
@@ -46,6 +47,14 @@ npm run preview    # serve the exported out/ locally
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
 ```
+
+> **Why `personal:restore`?** The photograph, the CV and the offer letter are
+> gitignored on purpose and injected into the deploy from repository secrets, so a
+> fresh clone has none of them. Without them the hero renders the monogram instead
+> of the photograph and the Tsinghua chip links to a 404 — which looks like a bug
+> in the code when it is only missing inputs. The script copies all three from the
+> published site. It writes only to gitignored paths, so it cannot leak a personal
+> file into the repository.
 
 ---
 

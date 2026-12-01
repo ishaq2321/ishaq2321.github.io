@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "personal:restore": "node scripts/restore-personal-files.mjs",
     "build": "next build",
     "export": "next build",
     "start": "next start",
