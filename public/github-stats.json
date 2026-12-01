@@ -3,5 +3,27 @@
   "followers": 35,
   "stars": 57,
   "starredRepos": 5,
-  "updatedAt": "2026-12-01T06:50:32.773Z"
+  "starBreakdown": [
+    {
+      "name": "backbencher-brain",
+      "stars": 20
+    },
+    {
+      "name": "backbencher-skills",
+      "stars": 16
+    },
+    {
+      "name": "backbencher-site",
+      "stars": 13
+    },
+    {
+      "name": "hide-and-lock",
+      "stars": 4
+    },
+    {
+      "name": "histofy-v2",
+      "stars": 4
+    }
+  ],
+  "updatedAt": "2026-12-01T07:05:01.206Z"
 }

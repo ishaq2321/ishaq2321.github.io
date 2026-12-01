@@ -53,13 +53,30 @@ const bettercapPRs = config.notable_contributions.filter(
  */
 const authoredMerges = config.notable_contributions.filter((p) => p.merged !== false).length;
 const creditedFixes = config.notable_contributions.length - authoredMerges;
-const upstreamRepos = new Set(
-  config.notable_contributions.map((p) => p.repo.split("/")[0]),
-);
 const phish = config.projects.find((p) => p.name === "PhishGuard");
 const phishTests = (phish?.highlights ?? [])
   .map((h) => h.match(/^([\d,]+) automated tests/))
   .find(Boolean)?.[1];
+
+/**
+ * Which projects earn a line on a one-page CV.
+ *
+ * Not `slice(0, 6)`: order in config is an editorial choice for the page, and
+ * slicing it silently let "This portfolio" (a site describing the site) take a
+ * slot from a real shipped product. Listed by name, so adding a project to the
+ * site cannot quietly reshape the CV; a name that is absent is skipped.
+ */
+const RESUME_PROJECTS = [
+  "backbencher.cc (bb)",
+  "ProxiCall",
+  "PhishGuard",
+  "tree-sitter-clean",
+  "hide-and-lock",
+];
+
+const resumeProjects = RESUME_PROJECTS.map((name) =>
+  config.projects.find((p) => p.name === name),
+).filter(Boolean);
 
 function projectLine(proj) {
   const links = [];
@@ -192,7 +209,7 @@ ${orgBlock("bettercap", bettercapPRs)}
 
 <h2>Projects</h2>
 <table style="border-collapse:collapse;width:100%;">
-  ${config.projects.slice(0, 6).map(projectLine).join("")}
+  ${resumeProjects.map(projectLine).join("")}
 </table>
 
 <h2>Technical Skills</h2>

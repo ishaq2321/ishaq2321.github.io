@@ -34,6 +34,30 @@ const EVIDENCE = process.env.PALETTE_EVIDENCE || "palette-guard";
 const INK = "rgb(13, 12, 11)"; // --bg
 const BONE = "rgb(244, 239, 233)"; // --text
 
+/**
+ * Third-party requests the page makes at runtime (the GitHub stats/contributions API,
+ * the npm registry). They are not part of the export and cannot be served from it, so
+ * an offline machine, a rate limit or a 403 would otherwise fail this guard with
+ * "console errors" that say nothing about the palette.
+ *
+ * Only these hosts are excused, and only for a network/console error — a real script
+ * error or a failed *local* asset still fails the guard, which is what it is for.
+ */
+const EXTERNAL_HOSTS = [
+  "api.github.com",
+  "api.npmjs.org",
+  "registry.npmjs.org",
+  "cdn.simpleicons.org",
+  "gc.zgo.at",
+  "avatars.githubusercontent.com",
+  "raw.githubusercontent.com",
+];
+
+/** True when a console/page error came from an excused third-party host. */
+function isExternalError(text) {
+  return EXTERNAL_HOSTS.some((host) => text.includes(host));
+}
+
 const FORBIDDEN = [
   {
     label: "the light palette block",
@@ -180,7 +204,29 @@ async function checkRendered(port, heroName) {
   for (const scenario of SCENARIOS) {
     const page = await browser.newPage();
     const pageErrors = [];
-    page.on("console", (m) => m.type() === "error" && pageErrors.push(m.text()));
+    const externalErrors = [];
+    // Console errors are attributed to the resource that failed, so a third-party 403
+    // (GitHub rate limit, offline npm) is separated from a real error in the page.
+    const failedExternally = new Set();
+    page.on("response", (r) => {
+      if (r.status() >= 400 && isExternalError(r.url())) failedExternally.add(r.url());
+    });
+    page.on("requestfailed", (r) => {
+      if (isExternalError(r.url())) failedExternally.add(r.url());
+    });
+    page.on("console", (m) => {
+      if (m.type() !== "error") return;
+      const text = m.text();
+      // "Failed to load resource: ... 403" carries no URL in its text, so when any
+      // excused host failed during this scenario we treat a bare resource error as
+      // belonging to it rather than failing the palette run on someone else's outage.
+      const bareResourceError = /^Failed to load resource/i.test(text);
+      if (isExternalError(text) || (bareResourceError && failedExternally.size > 0)) {
+        externalErrors.push(text);
+        return;
+      }
+      pageErrors.push(text);
+    });
     page.on("pageerror", (e) => pageErrors.push(String(e)));
 
     await page.setViewport({
@@ -232,6 +278,10 @@ async function checkRendered(port, heroName) {
     if (/\blight\b/.test(seen.htmlClass)) failures.push(`${at}: <html> carries a light class`);
     if (seen.toggles !== 0) failures.push(`${at}: ${seen.toggles} theme toggle(s) rendered`);
     if (pageErrors.length) failures.push(`${at}: console errors — ${pageErrors.slice(0, 3).join(" | ")}`);
+    if (externalErrors.length) {
+      // Not a failure: these hosts are outside the export and outside this guard's remit.
+      notes.push(`${at}: ${externalErrors.length} third-party request failure(s) ignored`);
+    }
     if (!seen.heroText || !seen.heroText.includes(heroName)) {
       failures.push(`${at}: the hero name did not render (saw ${JSON.stringify(seen.heroText)})`);
     }

@@ -12,6 +12,8 @@ interface GitHubStats {
   stars: number;
   /** How many repositories the star total was summed over. */
   starredRepos?: number;
+  /** The repositories contributing stars, largest first. Derived, never typed. */
+  starBreakdown?: Array<{ name: string; stars: number }>;
   updatedAt: string;
 }
 
@@ -42,7 +44,7 @@ async function fetchLiveStats(): Promise<GitHubStats | null> {
     if (!userRes.ok) return null;
 
     const user = await userRes.json();
-    const repos: Array<{ fork?: boolean; stargazers_count?: number }> = [];
+    const repos: Array<{ name?: string; fork?: boolean; stargazers_count?: number }> = [];
     for (const res of repoResponses) {
       if (!res.ok) continue; // one unreachable org must not zero the figure
       const page = await res.json();
@@ -52,12 +54,19 @@ async function fetchLiveStats(): Promise<GitHubStats | null> {
 
     const owned = repos.filter((r) => !r.fork);
     const stars = owned.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0);
+    // Only repositories that contribute a star, largest first, so the caption
+    // names the real basis of the figure instead of a typed-in list that drifts.
+    const starBreakdown = owned
+      .filter((r) => (r.stargazers_count ?? 0) > 0)
+      .map((r) => ({ name: r.name ?? "", stars: r.stargazers_count ?? 0 }))
+      .sort((a, b) => b.stars - a.stars);
 
     return {
       repos: user.public_repos ?? 0,
       followers: user.followers ?? 0,
       stars,
-      starredRepos: owned.filter((r) => (r.stargazers_count ?? 0) > 0).length,
+      starredRepos: starBreakdown.length,
+      starBreakdown,
       updatedAt: new Date().toISOString(),
     };
   } catch {
@@ -107,12 +116,16 @@ function StatRail({ stats }: { stats: GitHubStats | null }) {
   const items = [
     { label: "Public repositories", value: stats?.repos ?? 0 },
     {
-      // The star total spans my own account and the backbencher-hq org, where
-      // backbencher-brain, -site and -skills live. Naming those repositories is
-      // what makes the figure checkable instead of an unexplained number.
+      // The star total spans my own account and the backbencher-hq org. Naming
+      // every repository that contributes is what makes the figure checkable,
+      // but five names do not fit the rail — so the count stays on the label and
+      // the list rides in the tooltip rather than being half-stated inline.
       label: stats?.starredRepos
-        ? `Stars across ${stats.starredRepos} repositories — backbencher-brain, -site, -skills`
+        ? `Stars across ${stats.starredRepos} repositories`
         : "Stars earned",
+      hint: stats?.starBreakdown?.length
+        ? stats.starBreakdown.map((r) => `${r.name} ${r.stars}`).join(", ")
+        : undefined,
       value: stats?.stars ?? 0,
     },
     { label: "Followers", value: stats?.followers ?? 0 },
@@ -130,8 +143,11 @@ function StatRail({ stats }: { stats: GitHubStats | null }) {
       aria-label="GitHub activity"
     >
       {items.map((item) => (
-        <div key={item.label} className="proof-point">
-          <dt className="meta mt-1">{item.label}</dt>
+        <div key={item.label} className="proof-point" title={item.hint}>
+          <dt className="meta mt-1">
+            {item.label}
+            {item.hint && <span className="sr-only"> ({item.hint})</span>}
+          </dt>
           <dd className="font-mono text-xl tabular-nums" style={{ color: "var(--text)" }}>
             <CountUp value={item.value} />
           </dd>

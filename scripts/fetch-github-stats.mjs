@@ -44,13 +44,19 @@ async function main() {
   const owned = repos.filter((r) => !r.fork);
   const totalStars = owned.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0);
 
+  const starBreakdown = owned
+    .filter((r) => (r.stargazers_count ?? 0) > 0)
+    .map((r) => ({ name: r.name, stars: r.stargazers_count }))
+    .sort((a, b) => b.stars - a.stars);
+
   const stats = {
     repos: user.public_repos,
     followers: user.followers,
     stars: totalStars,
-    // How many repositories that star count was summed over, so the number on
-    // the page is auditable rather than a bare claim.
-    starredRepos: owned.filter((r) => (r.stargazers_count ?? 0) > 0).length,
+    // How many repositories that star count was summed over, and which ones, so
+    // the number on the page is auditable rather than a bare claim.
+    starredRepos: starBreakdown.length,
+    starBreakdown,
     updatedAt: new Date().toISOString(),
   };
 
