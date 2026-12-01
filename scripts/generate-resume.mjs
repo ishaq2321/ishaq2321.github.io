@@ -41,11 +41,33 @@ const msftPRs = config.notable_contributions.filter((p) => p.repo === "microsoft
 const flutterPRs = config.notable_contributions.filter(
   (p) => p.repo === "flutter/flutter"
 );
+const bettercapPRs = config.notable_contributions.filter(
+  (p) => p.repo === "bettercap/bettercap"
+);
+
+/**
+ * Figures the Profile paragraph states, derived from config rather than typed.
+ * They were hardcoded and drifted from the site every time a project fact
+ * changed — the CV still claimed "20+ tools", "35+ languages", "5 merged fixes"
+ * and "725 tests" long after the site said 16, 50, 8 and 1,219.
+ */
+const authoredMerges = config.notable_contributions.filter((p) => p.merged !== false).length;
+const creditedFixes = config.notable_contributions.length - authoredMerges;
+const upstreamRepos = new Set(
+  config.notable_contributions.map((p) => p.repo.split("/")[0]),
+);
+const phish = config.projects.find((p) => p.name === "PhishGuard");
+const phishTests = (phish?.highlights ?? [])
+  .map((h) => h.match(/^([\d,]+) automated tests/))
+  .find(Boolean)?.[1];
 
 function projectLine(proj) {
   const links = [];
   if (proj.live) links.push(link(proj.live, "site"));
-  links.push(link(proj.url, "repo"));
+  // A closed-source project (ProxiCall) has no `url`. Pushing it unconditionally
+  // emitted href="undefined" and printed a "repo" label over a dead link — the
+  // label has to be gated on the same condition as the URL.
+  if (proj.url) links.push(link(proj.url, "repo"));
   if (proj.npm) links.push(link(`https://www.npmjs.com/package/${proj.npm}`, "npm"));
   if (proj.benchmarkUrl) links.push(link(proj.benchmarkUrl, "benchmark"));
 
@@ -123,7 +145,9 @@ const html = `<!DOCTYPE html>
 
 <h2>Profile</h2>
 <p class="profile">
-  Computer Science graduate from ELTE, Budapest. Founded <strong>backbencher.cc</strong>, an AST-native code intelligence platform shipping 20+ brain tools for semantic search, call-graph traversal, AST-precise refactoring, and security scanning across 35+ languages. Contributed <strong>5 merged fixes to Microsoft VS Code and Flutter</strong> (4 authored, 1 landed from my diagnosis), including command-injection hardening in Flutter's dev tooling. Built <strong>ProxiCall</strong>, a production super-app with Stripe Connect payments and 38-language content translation. BSc thesis on ML-based phishing detection achieved 96.45% accuracy across 725 automated tests.
+  Computer Science graduate from ELTE, Budapest. Founded <strong>backbencher.cc</strong>, an AST-native code intelligence platform shipping 16 tools for semantic search, call-graph traversal, AST-precise editing, and security scanning across 50 languages. Contributed <strong>${authoredMerges} merged fixes to Microsoft VS Code, Flutter and bettercap</strong>${
+    creditedFixes > 0 ? ` (plus ${creditedFixes} landed upstream from my diagnosis)` : ""
+  }, including command-injection hardening in Flutter's dev tooling. Built <strong>ProxiCall</strong>, a production super-app with Stripe Connect payments and 38-language content translation. BSc thesis on ML-based phishing detection achieved 96.45% accuracy${phishTests ? ` across ${phishTests} automated tests` : ""}.
 </p>
 
 <h2>Education</h2>
@@ -146,7 +170,7 @@ const html = `<!DOCTYPE html>
   </div>
   <p class="entry-org">backbencher.cc</p>
   <p class="entry-desc">
-    Building an open-core code intelligence platform that indexes codebases into a SQLite knowledge graph. Ships 20+ brain tools (bb_search, bb_select, bb_refactor, bb_security, bb_migrate, bb_relationships, and more). Benchmarked against TypeScript and Roslyn codebases.
+    Building an open-core code intelligence platform that indexes codebases into a SQLite knowledge graph. Ships 16 tools (bb_search, bb_graph, bb_edit, bb_impact, bb_analyze, bb_security, bb_patterns, bb_doc, and more) across 50 language analyzers. Benchmarked against TypeScript and Roslyn codebases.
   </p>
 </div>
 
@@ -157,13 +181,14 @@ const html = `<!DOCTYPE html>
   </div>
   <p class="entry-org">ProxiCall</p>
   <p class="entry-desc">
-    Production Flutter super-app: Stripe Connect payment management, geo-fenced content delivery, 38-language content translation, and AI-segmented push notifications. Five integrated systems: CMS, PMS, OMS, NMS, ENS.
+    Production Flutter super-app: Stripe Connect payment management, geo-fenced content delivery, 38-language content translation, and AI-segmented push notifications. Multi-tenant platform spanning instant storefronts, order management, notifications and a multi-currency wallet.
   </p>
 </div>
 
 <h2>Open Source Contributions</h2>
 ${orgBlock("Microsoft (VS Code)", msftPRs)}
 ${orgBlock("Flutter", flutterPRs)}
+${orgBlock("bettercap", bettercapPRs)}
 
 <h2>Projects</h2>
 <table style="border-collapse:collapse;width:100%;">
