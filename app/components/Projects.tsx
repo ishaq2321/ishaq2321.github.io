@@ -183,7 +183,7 @@ function ProjectLinks({
       {project.live && (
         <ProjectLink href={project.live} label="Live" icon="external" variant="primary" />
       )}
-      <ProjectLink href={project.url} label="Code" icon="repo" />
+      {project.url && <ProjectLink href={project.url} label="Code" icon="repo" />}
       {project.docsUrl && (
         <ProjectLink href={project.docsUrl} label="Thesis" icon="doc" />
       )}

@@ -31,7 +31,10 @@ export function Hero({ portrait }: { portrait: Portrait }) {
   // further down contradict. "4 merged" and "2 products live" both went stale
   // precisely because they were literal strings.
   const derived: Record<string, string> = {
-    mergedUpstream: String(config.notable_contributions.length),
+    // Count only PRs I authored and landed myself. A fix that upstream re-landed
+    // in their own PR still carries my credit, but it is not my merge, so it is
+    // counted separately rather than inflating the headline figure.
+    mergedUpstream: String(config.notable_contributions.filter((pr) => pr.merged !== false).length),
     upstreamRepos: String(upstreamRepos),
     liveProducts: String(liveProducts),
   };

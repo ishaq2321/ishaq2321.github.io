@@ -30,7 +30,8 @@ export interface Figure {
 
 export interface Project {
   name: string;
-  url: string;
+  /** Source repository. Omitted for closed-source projects (e.g. ProxiCall). */
+  url?: string;
   live?: string;
   benchmarkUrl?: string;
   docsUrl?: string;

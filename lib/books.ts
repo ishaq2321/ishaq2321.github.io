@@ -7,6 +7,7 @@ export interface BookData {
 export const books: BookData[] = [
   // === English: Fiction & Philosophy ===
   { title: "The Brothers Karamazov", author: "Fyodor Dostoyevsky", isbn: "9780140449242" },
+  { title: "Crime and Punishment", author: "Fyodor Dostoyevsky" },
   { title: "Notes from Underground", author: "Fyodor Dostoyevsky", isbn: "9780679734529" },
   { title: "White Nights", author: "Fyodor Dostoyevsky", isbn: "9780140446388" },
   { title: "The Stranger", author: "Albert Camus", isbn: "9780679720201" },
@@ -35,6 +36,8 @@ export const books: BookData[] = [
   { title: "The Great Philosophers", author: "Stephen Law", isbn: "9781847971735" },
   { title: "The Psychology Book: Big Ideas Simply Explained", author: "DK", isbn: "9780756689704" },
   { title: "Reclaim Your Heart", author: "Yasmin Mogahed", isbn: "9781508476482" },
+  { title: "The Incoherence of the Philosophers (Tahafut al-Falasifa)", author: "Al-Ghazali" },
+  { title: "Dear Son (Ayyuhal Walad)", author: "Al-Ghazali" },
   { title: "The Naked Woman", author: "Desmond Morris", isbn: "9780312380885" },
   { title: "Me & Rumi: The Autobiography of Shams-i Tabrizi", author: "William C. Chittick (trans.)", isbn: "9781887751943" },
   { title: "The Way of Passion: A Celebration of Rumi", author: "Andrew Harvey", isbn: "9781585424818" },

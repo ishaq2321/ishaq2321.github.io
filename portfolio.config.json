@@ -1,10 +1,10 @@
 {
   "name": "Muhammad Ishaq Khan",
-  "tagline": "I ship the products I own: ProxiCall, a live Flutter super-app, and backbencher.cc, an AST-native code intelligence platform.",
+  "tagline": "I ship the products I own \u2014 ProxiCall, a live Flutter super-app, and backbencher.cc, an AST-native code intelligence platform \u2014 with code merged into VS Code, Flutter and bettercap.",
   "proof": [
     {
       "derive": "mergedUpstream",
-      "label": "Merged into VS Code & Flutter",
+      "label": "Merged into VS Code, Flutter & bettercap",
       "href": "#contributions"
     },
     { "derive": "liveProducts", "label": "Products live in production" },
@@ -12,7 +12,7 @@
   ],
   "about": [
     "I'm a software engineer based in Budapest and a Computer Science graduate of Eötvös Loránd University (ELTE). Right now I'm building ProxiCall — a production Flutter proximity super-app with Stripe Connect payments, geo-fencing, and 38-language content translation.",
-    "Alongside it I develop backbencher.cc, an AST-native code intelligence platform that indexes codebases into a queryable knowledge graph with 20+ brain tools. I've contributed to VS Code (performance) and Flutter (security hardening), and my BSc thesis on OSINT-enhanced phishing detection reached 96.45% accuracy."
+    "Alongside it I develop backbencher.cc, an AST-native code intelligence platform that indexes codebases into a queryable knowledge graph with 16 tools. I've contributed to VS Code (performance), Flutter (security hardening), and bettercap (session and BLE lifecycle), and my BSc thesis on OSINT-enhanced phishing detection reached 96.45% accuracy."
   ],
   "location": "Budapest, Hungary",
   "emailEncoded": "aXNoYXEyMzIxQHByb3Rvbi5tZQ==",
@@ -152,15 +152,16 @@
   "projects": [
     {
       "name": "backbencher.cc (bb)",
-      "url": "https://github.com/ishaq2321/bb",
+      "url": "https://github.com/backbencher-hq/backbencher-brain",
+      "npm": "@backbencher/brain",
       "live": "https://backbencher.cc",
       "benchmarkUrl": "https://gist.github.com/ishaq2321/f06da43c0bba52add6b1f18d87931c50",
       "featured": true,
-      "description": "My primary project — an open-core AST-native code intelligence platform that indexes entire codebases into a local SQLite knowledge graph. Ships with 20+ brain tools for semantic search, call-graph traversal, AST-precise refactoring, architectural pattern detection, cross-language migration, and security scanning across 35+ languages.",
+      "description": "My primary project — an open-core AST-native code intelligence platform that indexes entire codebases into a local SQLite knowledge graph. Ships with 16 tools for semantic search, call-graph traversal, AST-precise editing, architectural pattern detection, cross-language migration, and security scanning across 50 languages.",
       "stack": ["TypeScript", "Tree-sitter", "SQLite", "Bun", "PowerShell", "SST"],
       "highlights": [
-        "20+ brain tools — bb_search, bb_select, bb_refactor, bb_relationships, bb_security, bb_migrate, bb_patterns, bb_visualize, bb_impact, bb_health, bb_trace, bb_explain and more",
-        "35+ languages parsed by Tree-sitter grammars",
+        "16 MCP tools — bb_search, bb_graph, bb_edit, bb_impact, bb_analyze, bb_security, bb_patterns, bb_doc and more",
+        "50 dedicated language analyzers via Tree-sitter",
         "Offline semantic search with word vectors",
         "Beats Copilot on compiler-level code reasoning — benchmarked against TypeScript (VS Code) and Roslyn codebases"
       ],
@@ -171,7 +172,7 @@
           "aspect": "1160 / 1206",
           "layout": "bleed",
           "native": 580,
-          "caption": "bb v0.3.0's real CLI surface, verbatim: tool, index, setup, doctor, stats, search, health, mcp — 35+ languages behind one binary."
+          "caption": "bb v0.3.0's real CLI surface, verbatim: tool, index, setup, doctor, stats, search, health, mcp — 50 language analyzers behind one binary."
         },
         {
           "src": "/figures/backbencher-tiers.webp",
@@ -186,13 +187,11 @@
     },
     {
       "name": "ProxiCall",
-      "url": "https://github.com/ishaq2321/ProxiCall",
       "live": "https://proxicall.app",
       "featured": true,
       "description": "Production Flutter proximity super-app — location-based content delivery, Stripe Connect payment management, order management, 38-language content translation, and geo-targeted notifications with AI segmentation.",
       "stack": ["Flutter", "Node.js", "Supabase", "Firebase", "Stripe", "Sentry"],
       "highlights": [
-        "5 integrated systems (CMS, PMS, OMS, NMS, ENS)",
         "Instant storefronts — 9 themes, generated and published for every registered business",
         "38 languages for content translation, one canonical code set shared by the app and the web micro-sites",
         "Geo-fenced notifications with AI segmentation",
@@ -242,7 +241,7 @@
       "stack": ["Tree-sitter", "JavaScript", "Grammar"],
       "highlights": [
         "Enables Clean language support in the Tree-sitter ecosystem",
-        "Available on npm and PyPI (v1.2.5)"
+        "Available on npm and PyPI (v1.2.8)"
       ],
       "links": [
         {
@@ -308,6 +307,30 @@
       "merged": false,
       "status": "Merged upstream — based on my report",
       "description": "I traced a listener leak that accumulated every time a chat content part re-rendered title file widgets, and opened the fix as #314005. A VS Code maintainer landed a cleaner version as this PR, whose own description opens: “Based on microsoft/vscode#314005 — Thank you @ishaq2321!”"
+    },
+    {
+      "repo": "bettercap/bettercap",
+      "pr_number": 1326,
+      "title": "fix(ble): reconnect enumeration across gatt instances",
+      "url": "https://github.com/bettercap/bettercap/pull/1326",
+      "date": "2026-11-22",
+      "description": "BLE enumeration survives reconnects by tracking GATT instances instead of assuming the first handle stays valid."
+    },
+    {
+      "repo": "bettercap/bettercap",
+      "pr_number": 1324,
+      "title": "fix(session): return error for missing bool parameter",
+      "url": "https://github.com/bettercap/bettercap/pull/1324",
+      "date": "2026-11-21",
+      "description": "A session bool parameter that is absent now returns an error instead of silently reading as false."
+    },
+    {
+      "repo": "bettercap/bettercap",
+      "pr_number": 1323,
+      "title": "fix(session): keep CPU profile file open until profiling stops",
+      "url": "https://github.com/bettercap/bettercap/pull/1323",
+      "date": "2026-11-21",
+      "description": "Closed the CPU profile handle only after profiling ends, so the captured profile is not truncated on stop."
     },
     {
       "repo": "flutter/flutter",
