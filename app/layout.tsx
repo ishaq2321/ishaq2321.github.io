@@ -133,7 +133,12 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body>
+      {/* suppressHydrationWarning on <body> as well as <html>: extensions
+          commonly stamp their own attributes onto the body element before React
+          hydrates (e.g. monica-id / monica-version), and without this React
+          reports a hydration mismatch the site cannot fix. It only silences
+          attribute mismatches on these two elements, never on the tree. */}
+      <body suppressHydrationWarning>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

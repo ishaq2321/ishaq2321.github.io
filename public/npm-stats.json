@@ -1,13 +1,13 @@
 {
   "packages": {
-    "@backbencher/brain": {
-      "weekly": 513,
-      "total": 3081
-    },
     "tree-sitter-clean": {
       "weekly": 13,
       "total": 1993
+    },
+    "@backbencher/brain": {
+      "weekly": 513,
+      "total": 3081
     }
   },
-  "updatedAt": "2026-12-01T04:07:05.499Z"
+  "updatedAt": "2026-12-01T06:09:18.035Z"
 }

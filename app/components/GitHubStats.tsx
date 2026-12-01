@@ -10,6 +10,8 @@ interface GitHubStats {
   repos: number;
   followers: number;
   stars: number;
+  /** How many repositories the star total was summed over. */
+  starredRepos?: number;
   updatedAt: string;
 }
 
@@ -18,28 +20,44 @@ const GH_USER = "ishaq2321";
 /** Contribution-chart tint: the accent of the dark theme, the only theme there is. */
 const CHART_TINT = "c9402a";
 
+/**
+ * Repos that carry my work under an organisation rather than my user account.
+ * Kept in step with ORGS in scripts/fetch-github-stats.mjs so the live figure
+ * and the build-time snapshot cannot disagree.
+ */
+const ORGS = ["backbencher-hq"];
+
 /** Fetch numbers straight from the GitHub API so they are always current. */
 async function fetchLiveStats(): Promise<GitHubStats | null> {
   try {
     const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
-    const [userRes, reposRes] = await Promise.all([
+    const repoUrls = [
+      `https://api.github.com/users/${GH_USER}/repos?per_page=100`,
+      ...ORGS.map((org) => `https://api.github.com/orgs/${org}/repos?per_page=100`),
+    ];
+    const [userRes, ...repoResponses] = await Promise.all([
       fetch(`https://api.github.com/users/${GH_USER}`, { headers }),
-      fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=100`, { headers }),
+      ...repoUrls.map((url) => fetch(url, { headers })),
     ]);
-    if (!userRes.ok || !reposRes.ok) return null;
+    if (!userRes.ok) return null;
 
     const user = await userRes.json();
-    const repos = await reposRes.json();
-    const stars = Array.isArray(repos)
-      ? repos
-          .filter((r) => !r.fork)
-          .reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0)
-      : 0;
+    const repos: Array<{ fork?: boolean; stargazers_count?: number }> = [];
+    for (const res of repoResponses) {
+      if (!res.ok) continue; // one unreachable org must not zero the figure
+      const page = await res.json();
+      if (Array.isArray(page)) repos.push(...page);
+    }
+    if (repos.length === 0) return null;
+
+    const owned = repos.filter((r) => !r.fork);
+    const stars = owned.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0);
 
     return {
       repos: user.public_repos ?? 0,
       followers: user.followers ?? 0,
       stars,
+      starredRepos: owned.filter((r) => (r.stargazers_count ?? 0) > 0).length,
       updatedAt: new Date().toISOString(),
     };
   } catch {
@@ -88,7 +106,15 @@ function StatRail({ stats }: { stats: GitHubStats | null }) {
 
   const items = [
     { label: "Public repositories", value: stats?.repos ?? 0 },
-    { label: "Stars earned", value: stats?.stars ?? 0 },
+    {
+      // The star total spans my own account and the backbencher-hq org, where
+      // backbencher-brain, -site and -skills live. Naming those repositories is
+      // what makes the figure checkable instead of an unexplained number.
+      label: stats?.starredRepos
+        ? `Stars across ${stats.starredRepos} repositories — backbencher-brain, -site, -skills`
+        : "Stars earned",
+      value: stats?.stars ?? 0,
+    },
     { label: "Followers", value: stats?.followers ?? 0 },
   ];
 
