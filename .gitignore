@@ -68,3 +68,6 @@ portrait-preview/
 # Evidence written by scripts/check-palette.mjs: the rendered hero in each colour-scheme
 # state, kept for a human to look at when the guard fails. Regenerated on every run.
 /palette-guard/
+
+# bb tool scratch backups
+.bb_backups/
