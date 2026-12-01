@@ -80,10 +80,16 @@ export function NotablePRs({ anchor, index, title = "Open Source" }: SectionProp
                   />
                   <p className="meta">
                     {pr.status ?? "Merged"}{" "}
+                    {/* Parse and format in UTC. `new Date("2026-11-22")` is UTC
+                        midnight, so formatting in the viewer's zone shows the
+                        *previous* day west of Greenwich — which meant the CI
+                        server and a Budapest or New York browser rendered
+                        different dates for the same merge. UTC keeps both stable. */}
                     {new Date(pr.date).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "short",
                       day: "numeric",
+                      timeZone: "UTC",
                     })}
                   </p>
                 </div>
